@@ -29,7 +29,9 @@
 
 ## 运行
 
-需要 macOS 和 Node.js 18 或更新版本，不需要安装 npm 依赖。
+**Windows x64**：从 [GitHub Releases](https://github.com/muzili1926/mengmeng-word-practice/releases) 下载名称含 windows-x64 的 ZIP，右键选择“全部解压”，然后双击 `run.bat`。浏览器会自动打开。练习时保持启动窗口打开，结束后可以关闭。压缩包自带 Node.js 和全部词本。
+
+**macOS**：需要 Node.js 18 或更新版本。
 
 1. 下载或克隆仓库。
 2. 双击 `run.command`。
@@ -45,7 +47,7 @@ node server.mjs
 
 ## 学习数据与备份
 
-学习进度默认保存在：
+Windows 的学习进度保存在 `%LOCALAPPDATA%\WordLoop\study.json`。macOS 的默认位置为：
 
 ```text
 ~/Library/Application Support/WordLoop/study.json

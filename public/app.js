@@ -306,4 +306,4 @@ function showDetails(record){
 function exportBackup(){const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`猛猛背单词-备份-${new Date().toISOString().slice(0,10)}.json`;a.click();URL.revokeObjectURL(a.href);}
 function resetPlan(){if(!confirm('重置计划会清除当前计划的听写记录与错词记录，词书会保留。确定继续吗？'))return;calendarMonthKey=null;state.plan=null;state.records=[];state.active=null;save().then(render);}
 function toast(message){const el=$('#toast');el.textContent=message;el.classList.remove('hidden');clearTimeout(el._timer);el._timer=setTimeout(()=>el.classList.add('hidden'),2600);}
-load().catch(()=>{$('#content').innerHTML='<div class="empty-card"><b>无法连接本地客户端</b><p>请关闭并重新打开 run.command。</p></div>';});
+load().catch(()=>{$('#content').innerHTML='<div class="empty-card"><b>无法连接本地客户端</b><p>请关闭启动窗口，再双击启动文件。</p></div>';});

@@ -2,11 +2,15 @@ import http from 'node:http';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import os from 'node:os';
+import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const root = path.dirname(fileURLToPath(import.meta.url));
 const publicDir = path.join(root, 'public');
-const dataDir = process.env.WORDLOOP_DATA_DIR || path.join(os.homedir(), 'Library', 'Application Support', 'WordLoop');
+const appData = process.platform === 'win32'
+  ? process.env.LOCALAPPDATA || path.join(os.homedir(), 'AppData', 'Local')
+  : path.join(os.homedir(), 'Library', 'Application Support');
+const dataDir = process.env.WORDLOOP_DATA_DIR || path.join(appData, 'WordLoop');
 const dataFile = path.join(dataDir, 'study.json');
 const port = 38917;
 const mime = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml' };
@@ -93,4 +97,28 @@ const server = http.createServer((req, res) => {
   if (req.socket.remoteAddress && !['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(req.socket.remoteAddress)) return send(res, 403, { error: 'local access only' });
   handle(req, res).catch(() => send(res, 500, { error: 'request failed' }));
 });
-server.listen(port, '127.0.0.1', () => console.log(`猛猛背单词 running at http://127.0.0.1:${port}`));
+const address = `http://127.0.0.1:${port}`;
+const launchWindows = process.platform === 'win32' && process.argv.includes('--open');
+function openBrowser() {
+  const browser = spawn('explorer.exe', [address], { stdio: 'ignore', detached: true });
+  browser.on('error', () => console.log(`请在浏览器中打开 ${address}`));
+  browser.unref();
+}
+server.on('error', async error => {
+  if (launchWindows && error.code === 'EADDRINUSE') {
+    try {
+      const response = await fetch(address + '/api/state', { signal: AbortSignal.timeout(2500) });
+      const data = await response.json();
+      if (data.state?.schema === 1 && Array.isArray(data.todayTasks)) {
+        openBrowser();
+        return;
+      }
+    } catch { /* Report the original port conflict below. */ }
+  }
+  console.error(error.message);
+  process.exitCode = 1;
+});
+server.listen(port, '127.0.0.1', () => {
+  console.log(`猛猛背单词已启动，访问 ${address}。关闭此窗口即可退出。`);
+  if (launchWindows) openBrowser();
+});
